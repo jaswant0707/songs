@@ -37,6 +37,7 @@ export function MusicPlayer() {
     autoPlayNextSong,
     duration,
     toggleExpanded,
+    isExpanded,
   } = useMusicPlayer();
   
   const isMobile = useIsMobile();
@@ -68,11 +69,12 @@ export function MusicPlayer() {
   return (
     <div
       className={cn(
-        'fixed bottom-0 left-0 right-0 h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-transform duration-300 z-50 cursor-pointer',
+        'fixed bottom-0 left-0 right-0 h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-transform duration-300 z-50',
         isMobile ? 'bottom-16' : 'bottom-0',
-        currentSong ? 'translate-y-0' : 'translate-y-full'
+        currentSong ? 'translate-y-0' : 'translate-y-full',
+        !isExpanded && 'cursor-pointer'
       )}
-      onClick={toggleExpanded}
+      onClick={() => !isExpanded && toggleExpanded()}
     >
         <audio
           key={currentSong?.id}

@@ -87,7 +87,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       set({ playlist: [song] });
     }
 
-    set({ currentSong: song, isPlaying: true, progress: 0 });
+    set({ currentSong: song, progress: 0 });
     get().addToHistory(song);
 
     if (audioRef?.current) {
@@ -97,6 +97,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
           set({ isPlaying: false });
         });
     }
+    set({ isPlaying: true });
   },
   
   togglePlay: () => {
@@ -195,11 +196,11 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const { audioRef } = get();
     const audio = audioRef?.current;
     if (audio) {
-      if (!isNaN(audio.duration)) {
+      if (isFinite(audio.duration)) {
         set({ duration: audio.duration });
       }
       const newProgress = (audio.currentTime / audio.duration) * 100;
-      if (!isNaN(newProgress)) {
+      if (isFinite(newProgress)) {
         set({ progress: newProgress });
       }
     }
