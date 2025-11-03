@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import type { Song } from "@/lib/types";
+import * as React from 'react';
 
 interface MusicPlayerState {
   playlist: Song[];
@@ -11,6 +12,7 @@ interface MusicPlayerState {
   progress: number;
   volume: number;
   isMuted: boolean;
+  audioRef: React.RefObject<HTMLAudioElement> | null;
   setProgress: (progress: number) => void;
   setPlaylist: (songs: Song[]) => void;
   playSong: (song: Song, playlist?: Song[]) => void;
@@ -20,6 +22,7 @@ interface MusicPlayerState {
   addToHistory: (song: Song) => void;
   setVolume: (volume: number) => void;
   setIsMuted: (isMuted: boolean) => void;
+  setAudioRef: (ref: React.RefObject<HTMLAudioElement>) => void;
   set: (partial: Partial<MusicPlayerState> | ((state: MusicPlayerState) => Partial<MusicPlayerState>)) => void;
 }
 
@@ -31,7 +34,9 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   progress: 0,
   volume: 1,
   isMuted: false,
+  audioRef: null,
   
+  setAudioRef: (ref) => set({ audioRef: ref }),
   setProgress: (progress) => set({ progress }),
   setVolume: (volume) => set({ volume, isMuted: volume === 0 }),
   setIsMuted: (isMuted) => set({ isMuted }),
@@ -46,6 +51,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   },
 
   playSong: (song, playlist) => {
+    const { audioRef } = get();
     const newPlaylist = playlist || get().playlist;
     if (newPlaylist.length === 0 && !playlist) {
       newPlaylist.push(song);
@@ -64,11 +70,24 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       progress: 0,
     });
     get().addToHistory(song);
+    
+    if (audioRef?.current) {
+      audioRef.current.src = song.url;
+      audioRef.current.play().catch(() => {
+        set({ isPlaying: false });
+      });
+    }
   },
   
   togglePlay: () => {
-    if (get().currentSong) {
-      set((state) => ({ isPlaying: !state.isPlaying }));
+    const { isPlaying, currentSong, audioRef } = get();
+    if (currentSong && audioRef?.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play().catch(() => set({ isPlaying: false }));
+      }
+      set({ isPlaying: !isPlaying });
     }
   },
   
@@ -79,8 +98,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const currentIndex = playlist.findIndex((s) => s.id === currentSong.id);
     const nextIndex = (currentIndex + 1) % playlist.length;
     const nextSong = playlist[nextIndex];
-    set({ currentSong: nextSong, isPlaying: true, progress: 0 });
-    get().addToHistory(nextSong);
+    get().playSong(nextSong, playlist);
   },
 
   playPrev: () => {
@@ -90,8 +108,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const currentIndex = playlist.findIndex((s) => s.id === currentSong.id);
     const prevIndex = (currentIndex - 1 + playlist.length) % playlist.length;
     const prevSong = playlist[prevIndex];
-    set({ currentSong: prevSong, isPlaying: true, progress: 0 });
-    get().addToHistory(prevSong);
+    get().playSong(prevSong, playlist);
   },
 
   addToHistory: (song) => {
