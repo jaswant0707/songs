@@ -29,25 +29,27 @@ export function MusicPlayer() {
     setVolume,
     isMuted,
     setIsMuted,
+    audioRef,
     setAudioRef,
   } = useMusicPlayer();
   
-  const audioRef = React.useRef<HTMLAudioElement>(null);
+  const localAudioRef = React.useRef<HTMLAudioElement>(null);
 
   React.useEffect(() => {
-    setAudioRef(audioRef);
+    if (localAudioRef.current) {
+      setAudioRef(localAudioRef);
+    }
   }, [setAudioRef]);
   
   React.useEffect(() => {
-    const audio = audioRef.current;
+    const audio = audioRef?.current;
     if (audio) {
-      audio.volume = volume;
-      audio.muted = isMuted;
+      audio.volume = isMuted ? 0 : volume;
     }
-  }, [volume, isMuted]);
+  }, [volume, isMuted, audioRef]);
 
   React.useEffect(() => {
-    const audio = audioRef.current;
+    const audio = audioRef?.current;
     if (audio && currentSong) {
       if (isPlaying) {
         audio.play().catch(error => {
@@ -58,11 +60,11 @@ export function MusicPlayer() {
         audio.pause();
       }
     }
-  }, [isPlaying, currentSong]);
+  }, [isPlaying, currentSong, audioRef]);
 
 
   const handleTimeUpdate = () => {
-    if (audioRef.current) {
+    if (audioRef?.current?.duration) {
       const newProgress = (audioRef.current.currentTime / audioRef.current.duration) * 100;
        if (!isNaN(newProgress)) {
         setProgress(newProgress);
@@ -71,8 +73,8 @@ export function MusicPlayer() {
   };
   
   const handleSeek = (value: number[]) => {
-     if (audioRef.current && currentSong) {
-        const newTime = (value[0] / 100) * currentSong.duration;
+     if (audioRef?.current && currentSong) {
+        const newTime = (value[0] / 100) * audioRef.current.duration;
         audioRef.current.currentTime = newTime;
         setProgress(value[0]);
      }
@@ -96,7 +98,8 @@ export function MusicPlayer() {
   };
 
   const VolumeIcon = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
-  const currentTime = (progress / 100) * currentSong.duration;
+  const currentTime = audioRef?.current ? audioRef.current.currentTime : 0;
+  const totalDuration = audioRef?.current?.duration || currentSong.duration;
 
   return (
     <div className={cn(
@@ -104,15 +107,16 @@ export function MusicPlayer() {
       currentSong ? "translate-y-0" : "translate-y-full"
     )}>
        <audio
-        ref={audioRef}
+        ref={localAudioRef}
         src={currentSong.url}
         onTimeUpdate={handleTimeUpdate}
         onEnded={playNext}
         onLoadedData={() => {
-            if(isPlaying && audioRef.current) {
+            if(isPlaying && audioRef?.current) {
                 audioRef.current.play().catch(() => useMusicPlayer.setState({ isPlaying: false }));
             }
         }}
+        onError={(e) => console.error("Audio Error:", (e.target as HTMLAudioElement).error)}
       />
       <div className="container mx-auto h-full flex items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-4 w-1/4">
@@ -156,7 +160,7 @@ export function MusicPlayer() {
               className="w-full"
               onValueChange={handleSeek}
             />
-            <span className="text-xs text-muted-foreground w-10">{formatTime(currentSong.duration)}</span>
+            <span className="text-xs text-muted-foreground w-10">{formatTime(totalDuration)}</span>
           </div>
         </div>
 
@@ -165,8 +169,7 @@ export function MusicPlayer() {
             <VolumeIcon className="h-5 w-5" />
           </Button>
           <Slider
-            defaultValue={[1]}
-            value={[volume]}
+            value={[isMuted ? 0 : volume]}
             onValueChange={handleVolumeChange}
             max={1}
             step={0.01}
