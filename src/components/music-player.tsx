@@ -40,7 +40,7 @@ export function MusicPlayer() {
     if (localAudioRef.current) {
       setAudioRef(localAudioRef);
     }
-  }, [setAudioRef]);
+  }, [setAudioRef, currentSong]);
   
   React.useEffect(() => {
     const audio = audioRef?.current;
@@ -88,11 +88,9 @@ export function MusicPlayer() {
     setVolume(value[0] / 100);
   };
   
-  if (!currentSong) {
-    return (
-      <div className="h-[90px] w-full flex-shrink-0 bg-gradient-to-t from-background via-background to-transparent" />
-    );
-  }
+  const VolumeIcon = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+  const currentTime = audioRef?.current ? audioRef.current.currentTime : 0;
+  const totalDuration = audioRef?.current?.duration || (currentSong ? currentSong.duration : 0);
 
   const formatTime = (seconds: number) => {
     if (isNaN(seconds) || seconds < 0) return '0:00';
@@ -101,57 +99,62 @@ export function MusicPlayer() {
     return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  const VolumeIcon = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
-  const currentTime = audioRef?.current ? audioRef.current.currentTime : 0;
-  const totalDuration = audioRef?.current?.duration || currentSong.duration;
-
   return (
     <div className={cn(
       "h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-all duration-500",
       currentSong ? "translate-y-0" : "translate-y-full"
     )}>
-       <audio
-        ref={localAudioRef}
-        src={currentSong.url}
-        onTimeUpdate={handleTimeUpdate}
-        onEnded={autoPlayNextSong}
-        onLoadedData={() => {
-            if(isPlaying && audioRef?.current) {
-                audioRef.current.play().catch(() => useMusicPlayer.setState({ isPlaying: false }));
-            }
-        }}
-        onError={(e) => console.error("Audio Error:", (e.target as HTMLAudioElement).error)}
-      />
+       {currentSong && (
+        <audio
+          key={currentSong.id}
+          ref={localAudioRef}
+          src={currentSong.url}
+          onTimeUpdate={handleTimeUpdate}
+          onEnded={autoPlayNextSong}
+          onLoadedData={() => {
+              if(isPlaying && audioRef?.current) {
+                  audioRef.current.play().catch(() => useMusicPlayer.setState({ isPlaying: false }));
+              }
+          }}
+          onError={(e) => console.error("Audio Error:", (e.target as HTMLAudioElement).error)}
+          autoPlay={isPlaying}
+        />
+       )}
       <div className="container mx-auto h-full flex items-center justify-between px-4 md:px-6">
-        <div className="flex items-center gap-4 w-1/3 md:w-1/4">
-          <Image
-            src={currentSong.artwork}
-            alt={currentSong.title}
-            width={56}
-            height={56}
-            className="rounded-md object-cover"
-            data-ai-hint="album cover"
-          />
-          <div className="hidden md:block">
-            <p className="font-semibold text-sm truncate">{currentSong.title}</p>
-            <p className="text-xs text-muted-foreground truncate">{currentSong.artist}</p>
-          </div>
+        <div className="flex items-center gap-4 w-1/3 md:w-1/4 min-w-0">
+          {currentSong && (
+            <>
+              <Image
+                src={currentSong.artwork}
+                alt={currentSong.title}
+                width={56}
+                height={56}
+                className="rounded-md object-cover"
+                data-ai-hint="album cover"
+              />
+              <div className="hidden md:block overflow-hidden">
+                <p className="font-semibold text-sm truncate">{currentSong.title}</p>
+                <p className="text-xs text-muted-foreground truncate">{currentSong.artist}</p>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="flex flex-col items-center gap-2 w-full md:w-1/2 max-w-lg">
           <div className="flex items-center gap-2 md:gap-4">
-            <Button variant="ghost" size="icon" onClick={playPrev} className="rounded-full">
+            <Button variant="ghost" size="icon" onClick={playPrev} disabled={!currentSong} className="rounded-full">
               <SkipBack className="h-5 w-5" />
             </Button>
             <Button
               variant="default"
               size="icon"
               onClick={togglePlay}
+              disabled={!currentSong}
               className="h-12 w-12 rounded-full bg-primary hover:bg-primary/90"
             >
               {isPlaying ? <Pause className="h-6 w-6 fill-primary-foreground" /> : <Play className="h-6 w-6 fill-primary-foreground" />}
             </Button>
-            <Button variant="ghost" size="icon" onClick={playNext} className="rounded-full">
+            <Button variant="ghost" size="icon" onClick={playNext} disabled={!currentSong} className="rounded-full">
               <SkipForward className="h-5 w-5" />
             </Button>
           </div>
@@ -161,6 +164,7 @@ export function MusicPlayer() {
               value={[progress]}
               max={100}
               step={1}
+              disabled={!currentSong}
               className="w-full"
               onValueChange={handleSeek}
             />

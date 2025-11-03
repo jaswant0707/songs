@@ -57,54 +57,37 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   set: (updater) => set(updater),
 
   setPlaylist: (songs) => {
-    set({ playlist: songs });
+    const currentPlaylist = get().playlist;
+    const playlistChanged = JSON.stringify(currentPlaylist) !== JSON.stringify(songs);
+    
+    if (playlistChanged) {
+        set({ playlist: songs });
+    }
+
     if (songs.length > 0 && !get().currentSong) {
       // Don't auto-play, just set the first song
-      set({ currentSong: songs[0], progress: 0 });
+      set({ currentSong: songs[0], progress: 0, isPlaying: false });
     }
   },
-
+  
   playSong: (song, playlist) => {
-    const { audioRef, currentSong } = get();
-    const newPlaylist = playlist || get().playlist;
+    const { audioRef, currentSong, isPlaying } = get();
     
-    if (newPlaylist.length === 0 && !playlist) {
-      newPlaylist.push(song);
-    }
-    
-    let songIndex = newPlaylist.findIndex((s) => s.id === song.id);
-    if(songIndex === -1) {
-      newPlaylist.unshift(song);
-      songIndex = 0;
-    }
-
-    if (currentSong?.id === song.id && audioRef?.current) {
-      // It's the same song, just toggle play/pause
+    if (currentSong?.id === song.id) {
       get().togglePlay();
       return;
     }
 
+    if (playlist) {
+      set({ playlist });
+    }
+    
     set({
       currentSong: song,
-      playlist: newPlaylist,
       progress: 0,
-      isPlaying: true // Set to true to start playing immediately
+      isPlaying: true,
     });
     get().addToHistory(song);
-    
-    const audio = audioRef?.current;
-    if (audio) {
-      // We need to load the new source and play it.
-      audio.src = song.url;
-      audio.load(); // Important to load the new source
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(error => {
-          console.error("Audio play failed on new song:", error);
-          set({ isPlaying: false });
-        });
-      }
-    }
   },
   
   togglePlay: () => {
@@ -114,20 +97,13 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const audio = audioRef.current;
     if (isPlaying) {
       audio.pause();
-      set({ isPlaying: false });
     } else {
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            set({ isPlaying: true });
-          })
-          .catch(error => {
-            console.error("Audio play failed on toggle:", error);
-            set({ isPlaying: false });
-          });
-      }
+      audio.play().catch(error => {
+        console.error("Audio play failed on toggle:", error);
+        set({ isPlaying: false });
+      });
     }
+    set({ isPlaying: !isPlaying });
   },
   
   playNext: () => {
@@ -138,7 +114,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const nextIndex = (currentIndex + 1) % playlist.length;
     const nextSong = playlist[nextIndex];
     if (nextSong) {
-      get().playSong(nextSong, playlist);
+      get().playSong(nextSong);
     }
   },
 
@@ -146,7 +122,6 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const { playlist, currentSong, audioRef } = get();
     if (!currentSong || playlist.length === 0 || !audioRef?.current) return;
     
-    // If song is more than 3 seconds in, restart it. Otherwise, go to prev.
     if (audioRef.current.currentTime > 3) {
       audioRef.current.currentTime = 0;
       return;
@@ -156,7 +131,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const prevIndex = (currentIndex - 1 + playlist.length) % playlist.length;
     const prevSong = playlist[prevIndex];
     if (prevSong) {
-      get().playSong(prevSong, playlist);
+      get().playSong(prevSong);
     }
   },
 
@@ -176,21 +151,22 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
 
   autoPlayNextSong: async () => {
     const { listeningHistory } = get();
-    if (listeningHistory.length === 0) {
-      get().playNext(); // Fallback to playlist order if no history
-      return;
-    }
-    const historyStrings = listeningHistory.map(s => `${s.title} - ${s.artist}`);
-    const nextSongs = await createPlaylistAction(historyStrings);
-    if (nextSongs.length > 0) {
-        const nextSong = nextSongs.find(ns => !listeningHistory.some(hs => hs.id === ns.id));
-        if (nextSong) {
-            get().playSong(nextSong);
-        } else {
-             get().playSong(nextSongs[0]);
+    if (listeningHistory.length > 0) {
+      const historyStrings = listeningHistory.map(s => `${s.title} - ${s.artist}`);
+      try {
+        const nextSongs = await createPlaylistAction(historyStrings);
+        if (nextSongs.length > 0) {
+            const nextSong = nextSongs.find(ns => !listeningHistory.some(hs => hs.id === ns.id));
+            if (nextSong) {
+                get().playSong(nextSong);
+                return;
+            }
         }
-    } else {
-        get().playNext(); // Fallback if AI fails
+      } catch (error) {
+        console.error("Failed to fetch AI playlist for autoplay:", error);
+      }
     }
+    // Fallback to playlist order if no history or AI fails
+    get().playNext();
   },
 }));
