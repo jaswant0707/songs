@@ -7,7 +7,7 @@ export default function HomePage() {
   return (
     <div className="flex-1 space-y-8 p-8 md:p-12 pt-6">
       <div className="flex items-center justify-between space-y-2">
-        <h1 className="text-4xl font-bold tracking-tighter font-headline">Welcome to MuseFlow AI</h1>
+        <h1 className="text-4xl font-bold tracking-tighter font-headline">Discover Your Next Favorite Song</h1>
       </div>
       <div>
         <h2 className="text-2xl font-semibold tracking-tight mb-4">
