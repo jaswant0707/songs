@@ -1,3 +1,4 @@
+
 'use client';
 
 import * as React from 'react';
@@ -48,14 +49,14 @@ export function MusicPlayer() {
       setAudioRef(localAudioRef);
     }
   }, [setAudioRef]);
-
+  
   React.useEffect(() => {
     const audio = audioRef?.current;
     if (audio) {
       audio.volume = isMuted ? 0 : volume;
     }
   }, [volume, isMuted, audioRef]);
-
+  
   React.useEffect(() => {
     const audio = audioRef?.current;
     if (audio && currentSong) {
@@ -69,6 +70,7 @@ export function MusicPlayer() {
       }
     }
   }, [isPlaying, currentSong, audioRef]);
+
 
   const handleTimeUpdate = () => {
     const audio = audioRef?.current;
@@ -89,17 +91,17 @@ export function MusicPlayer() {
       }
     }
   };
-
+  
   const handleVolumeChange = (value: number[]) => {
     setVolume(value[0] / 100);
   };
-
+  
   const VolumeIcon =
-    isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+  isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
   const currentTime = audioRef?.current ? audioRef.current.currentTime : 0;
   const totalDuration =
-    audioRef?.current?.duration || (currentSong ? currentSong.duration : 0);
-
+  audioRef?.current?.duration || (currentSong ? currentSong.duration : 0);
+  
   const formatTime = (seconds: number) => {
     if (isNaN(seconds) || seconds < 0) return '0:00';
     const minutes = Math.floor(seconds / 60);
@@ -233,7 +235,6 @@ export function MusicPlayer() {
             </>
           )}
         </div>
-
       </div>
     </div>
   );

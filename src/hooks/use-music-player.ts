@@ -1,3 +1,4 @@
+
 "use client";
 
 import { create } from "zustand";
@@ -24,7 +25,6 @@ interface MusicPlayerState {
   setVolume: (volume: number) => void;
   setIsMuted: (isMuted: boolean) => void;
   setAudioRef: (ref: React.RefObject<HTMLAudioElement>) => void;
-  set: (partial: Partial<MusicPlayerState> | ((state: MusicPlayerState) => Partial<MusicPlayerState>)) => void;
   autoPlayNextSong: () => Promise<void>;
 }
 
@@ -54,7 +54,6 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     }
     set({ isMuted });
   },
-  set: (updater) => set(updater),
 
   setPlaylist: (songs) => {
     const currentPlaylist = get().playlist;
@@ -65,13 +64,12 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     }
 
     if (songs.length > 0 && !get().currentSong) {
-      // Don't auto-play, just set the first song
       set({ currentSong: songs[0], progress: 0, isPlaying: false });
     }
   },
   
   playSong: (song, playlist) => {
-    const { audioRef, currentSong, isPlaying } = get();
+    const { currentSong } = get();
     
     if (currentSong?.id === song.id) {
       get().togglePlay();
@@ -87,16 +85,6 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       progress: 0,
       isPlaying: true,
     });
-
-    if (audioRef?.current) {
-      audioRef.current.src = song.url;
-      audioRef.current.load();
-      audioRef.current.play().catch(error => {
-        console.error("Audio play failed:", error);
-        set({ isPlaying: false });
-      });
-    }
-
     get().addToHistory(song);
   },
   
@@ -147,14 +135,13 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
 
   addToHistory: (song) => {
     set((state) => {
-      // Avoid adding duplicates at the very beginning of the history
       if (state.listeningHistory[0]?.id === song.id) {
         return {};
       }
       const newHistory = [
         song,
         ...state.listeningHistory.filter((s) => s.id !== song.id),
-      ].slice(0, 20); // Keep history limited
+      ].slice(0, 20);
       return { listeningHistory: newHistory };
     });
   },
@@ -162,20 +149,16 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   autoPlayNextSong: async () => {
     const { listeningHistory, playlist, currentSong } = get();
 
-    // Check if we are at the end of a user-created or search-based playlist
     const currentIndex = playlist.findIndex(s => s.id === currentSong?.id);
     const isLastSongInPlaylist = currentIndex === playlist.length - 1;
 
-    // If there's listening history and it was the last song, generate a new song
     if (listeningHistory.length > 0 && isLastSongInPlaylist) {
       const historyStrings = listeningHistory.map(s => `${s.title} - ${s.artist}`);
       try {
         const nextSongs = await createPlaylistAction(historyStrings);
         if (nextSongs.length > 0) {
-            // Find a song that isn't already in the history to avoid immediate repeats
-            const nextSong = nextSongs.find(ns => !listeningHistory.some(hs => hs.title === ns.title && hs.artist === ns.artist));
+            const nextSong = nextSongs.find(ns => !listeningHistory.some(hs => hs.title === ns.title && hs.artist === ns.artist)) || nextSongs[0];
             if (nextSong) {
-                // Add the new song to the current playlist and play it
                 set(state => ({ playlist: [...state.playlist, nextSong] }));
                 get().playSong(nextSong);
                 return;
@@ -186,7 +169,6 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       }
     }
     
-    // Fallback to standard playlist order
     get().playNext();
   },
 }));
