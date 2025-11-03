@@ -62,7 +62,6 @@ export function MusicPlayer() {
     if (audio && currentSong) {
       if (isPlaying) {
         audio.play().catch((error) => {
-          // This catch is a safety net. The main play logic is in the hook.
           console.error('Audio play failed:', error);
         });
       } else {
