@@ -1,7 +1,7 @@
 
 "use client";
 
-import * as React from 'react';
+import * as React from "react";
 import { create } from "zustand";
 import type { Song } from "@/lib/types";
 import { createPlaylistAction } from "@/app/actions";
@@ -12,10 +12,13 @@ interface MusicPlayerState {
   isPlaying: boolean;
   listeningHistory: Song[];
   progress: number;
+  duration: number;
   volume: number;
   isMuted: boolean;
   audioRef: React.RefObject<HTMLAudioElement> | null;
+  
   setProgress: (progress: number) => void;
+  setDuration: (duration: number) => void;
   setPlaylist: (songs: Song[]) => void;
   playSong: (song: Song, playlist?: Song[]) => void;
   togglePlay: () => void;
@@ -25,6 +28,8 @@ interface MusicPlayerState {
   setVolume: (volume: number) => void;
   setIsMuted: (isMuted: boolean) => void;
   setAudioRef: (ref: React.RefObject<HTMLAudioElement>) => void;
+  handleTimeUpdate: () => void;
+  handleSeek: (value: number[]) => void;
   autoPlayNextSong: () => Promise<void>;
 }
 
@@ -34,12 +39,15 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   isPlaying: false,
   listeningHistory: [],
   progress: 0,
+  duration: 0,
   volume: 1,
   isMuted: false,
   audioRef: null,
   
   setAudioRef: (ref) => set({ audioRef: ref }),
   setProgress: (progress) => set({ progress }),
+  setDuration: (duration) => set({ duration }),
+
   setVolume: (volume) => {
     const { audioRef } = get();
     if (audioRef?.current) {
@@ -47,6 +55,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     }
     set({ volume, isMuted: volume === 0 });
   },
+
   setIsMuted: (isMuted) => {
     const { audioRef, volume } = get();
     if (audioRef?.current) {
@@ -69,7 +78,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   },
   
   playSong: (song, playlist) => {
-    const { currentSong, audioRef } = get();
+    const { currentSong } = get();
     
     if (currentSong?.id === song.id) {
       get().togglePlay();
@@ -82,34 +91,12 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       set({ playlist: [song] });
     }
     
-    set({ currentSong: song, isPlaying: false, progress: 0 });
+    set({ currentSong: song, isPlaying: true, progress: 0 });
     get().addToHistory(song);
-    
-    if (audioRef?.current) {
-      audioRef.current.src = song.url;
-      audioRef.current.load();
-      audioRef.current.play().then(() => {
-        set({ isPlaying: true });
-      }).catch(error => {
-        console.error("Audio play failed on new song:", error);
-        set({ isPlaying: false });
-      });
-    }
   },
   
   togglePlay: () => {
-    const { isPlaying, currentSong, audioRef } = get();
-    if (!currentSong || !audioRef?.current) return;
-    
-    const audio = audioRef.current;
-    if (isPlaying) {
-      audio.pause();
-    } else {
-       audio.play().catch(error => {
-        console.error("Audio play failed on toggle:", error);
-      });
-    }
-    set({ isPlaying: !isPlaying });
+    set((state) => ({ isPlaying: !state.isPlaying }));
   },
   
   playNext: () => {
@@ -184,4 +171,59 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     
     playNext();
   },
+
+  handleTimeUpdate: () => {
+    const { audioRef } = get();
+    const audio = audioRef?.current;
+    if (audio) {
+      if (!isNaN(audio.duration)) {
+        set({ duration: audio.duration });
+      }
+      const newProgress = (audio.currentTime / audio.duration) * 100;
+      if (!isNaN(newProgress)) {
+        set({ progress: newProgress });
+      }
+    }
+  },
+
+  handleSeek: (value: number[]) => {
+    const { audioRef } = get();
+    if (audioRef?.current) {
+      const newTime = (value[0] / 100) * audioRef.current.duration;
+      if (!isNaN(newTime)) {
+        audioRef.current.currentTime = newTime;
+        set({ progress: value[0] });
+      }
+    }
+  },
 }));
+
+// This effect hook handles the actual audio playback logic
+export const useAudioPlayback = () => {
+  const { isPlaying, currentSong, volume, isMuted, audioRef } = useMusicPlayer();
+
+  React.useEffect(() => {
+    const audio = audioRef?.current;
+    if (!audio) return;
+
+    if (currentSong) {
+      if (isPlaying) {
+        audio.play().catch(error => {
+          console.error("Audio play failed in effect:", error);
+          useMusicPlayer.setState({ isPlaying: false });
+        });
+      } else {
+        audio.pause();
+      }
+    } else {
+      audio.pause();
+    }
+  }, [isPlaying, currentSong, audioRef]);
+
+  React.useEffect(() => {
+    const audio = audioRef?.current;
+    if (audio) {
+      audio.volume = isMuted ? 0 : volume;
+    }
+  }, [volume, isMuted, audioRef]);
+};
