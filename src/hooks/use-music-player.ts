@@ -87,6 +87,16 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       progress: 0,
       isPlaying: true,
     });
+
+    if (audioRef?.current) {
+      audioRef.current.src = song.url;
+      audioRef.current.load();
+      audioRef.current.play().catch(error => {
+        console.error("Audio play failed:", error);
+        set({ isPlaying: false });
+      });
+    }
+
     get().addToHistory(song);
   },
   
@@ -150,14 +160,23 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   },
 
   autoPlayNextSong: async () => {
-    const { listeningHistory } = get();
-    if (listeningHistory.length > 0) {
+    const { listeningHistory, playlist, currentSong } = get();
+
+    // Check if we are at the end of a user-created or search-based playlist
+    const currentIndex = playlist.findIndex(s => s.id === currentSong?.id);
+    const isLastSongInPlaylist = currentIndex === playlist.length - 1;
+
+    // If there's listening history and it was the last song, generate a new song
+    if (listeningHistory.length > 0 && isLastSongInPlaylist) {
       const historyStrings = listeningHistory.map(s => `${s.title} - ${s.artist}`);
       try {
         const nextSongs = await createPlaylistAction(historyStrings);
         if (nextSongs.length > 0) {
-            const nextSong = nextSongs.find(ns => !listeningHistory.some(hs => hs.id === ns.id));
+            // Find a song that isn't already in the history to avoid immediate repeats
+            const nextSong = nextSongs.find(ns => !listeningHistory.some(hs => hs.title === ns.title && hs.artist === ns.artist));
             if (nextSong) {
+                // Add the new song to the current playlist and play it
+                set(state => ({ playlist: [...state.playlist, nextSong] }));
                 get().playSong(nextSong);
                 return;
             }
@@ -166,7 +185,8 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
         console.error("Failed to fetch AI playlist for autoplay:", error);
       }
     }
-    // Fallback to playlist order if no history or AI fails
+    
+    // Fallback to standard playlist order
     get().playNext();
   },
 }));
