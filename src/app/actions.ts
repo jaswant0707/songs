@@ -2,6 +2,7 @@
 
 import { aiSongSearch } from "@/ai/flows/ai-song-search";
 import { createAIPlaylist } from "@/ai/flows/ai-playlist-creation";
+import { aiLyricsSearch } from "@/ai/flows/ai-lyrics-search";
 import type { Song } from "@/lib/types";
 
 const dummyAudioUrl = "https://storage.googleapis.com/studioprototypefy.appspot.com/dummy-audio.mp3";
@@ -65,4 +66,16 @@ export async function createPlaylistAction(listeningHistory: string[]): Promise<
     console.error("AI playlist creation failed:", error);
     return [];
   }
+}
+
+export async function getLyricsAction(title: string, artist: string): Promise<string> {
+    if (!title || !artist) return "Lyrics not available.";
+
+    try {
+        const result = await aiLyricsSearch({ title, artist });
+        return result.lyrics || "Lyrics not found.";
+    } catch (error) {
+        console.error("AI lyrics search failed:", error);
+        return "Could not retrieve lyrics at this time.";
+    }
 }

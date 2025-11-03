@@ -1,7 +1,7 @@
 
 'use client';
 
-import * as React from 'react';
+import React from 'react';
 import Image from 'next/image';
 import {
   Play,
@@ -36,14 +36,10 @@ export function MusicPlayer() {
     handleSeek,
     autoPlayNextSong,
     duration,
+    toggleExpanded,
   } = useMusicPlayer();
   
   const isMobile = useIsMobile();
-  const [isClient, setIsClient] = React.useState(false);
-
-  React.useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   const localAudioRef = React.useRef<HTMLAudioElement>(null);
   
@@ -64,17 +60,24 @@ export function MusicPlayer() {
     return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
+  const [isClient, setIsClient] = React.useState(false);
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <div
       className={cn(
-        'fixed bottom-0 left-0 right-0 h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-transform duration-300 z-50',
+        'fixed bottom-0 left-0 right-0 h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-transform duration-300 z-50 cursor-pointer',
         isMobile ? 'bottom-16' : 'bottom-0',
         currentSong ? 'translate-y-0' : 'translate-y-full'
       )}
+      onClick={toggleExpanded}
     >
         <audio
           key={currentSong?.id}
           ref={localAudioRef}
+          src={currentSong?.url}
           onTimeUpdate={handleTimeUpdate}
           onEnded={autoPlayNextSong}
           onError={(e) =>
@@ -84,7 +87,7 @@ export function MusicPlayer() {
             )
           }
         />
-      <div className="container mx-auto h-full flex items-center justify-between px-4 md:px-6">
+      <div className="container mx-auto h-full flex items-center justify-between px-4 md:px-6 pointer-events-none">
         <div className="flex items-center gap-4 w-1/3 min-w-0">
           {currentSong && (
             <>
@@ -108,12 +111,12 @@ export function MusicPlayer() {
           )}
         </div>
 
-        <div className="flex flex-col items-center gap-2 w-full md:w-1/2 max-w-lg">
+        <div className="flex flex-col items-center gap-2 w-full md:w-1/2 max-w-lg pointer-events-auto">
           <div className="flex items-center gap-2 md:gap-4">
             <Button
               variant="ghost"
               size="icon"
-              onClick={playPrev}
+              onClick={(e) => { e.stopPropagation(); playPrev(); }}
               disabled={!currentSong}
               className="rounded-full"
             >
@@ -122,7 +125,7 @@ export function MusicPlayer() {
             <Button
               variant="default"
               size="icon"
-              onClick={togglePlay}
+              onClick={(e) => { e.stopPropagation(); togglePlay(); }}
               disabled={!currentSong}
               className="h-12 w-12 rounded-full bg-primary hover:bg-primary/90"
             >
@@ -135,7 +138,7 @@ export function MusicPlayer() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={playNext}
+              onClick={(e) => { e.stopPropagation(); playNext(); }}
               disabled={!currentSong}
               className="rounded-full"
             >
@@ -153,6 +156,7 @@ export function MusicPlayer() {
               disabled={!currentSong}
               className="w-full"
               onValueChange={handleSeek}
+              onClick={(e) => e.stopPropagation()}
             />
             <span className="text-xs text-muted-foreground w-10">
               {formatTime(duration)}
@@ -160,13 +164,13 @@ export function MusicPlayer() {
           </div>
         </div>
         
-        <div className="items-center justify-end gap-2 w-1/4 flex">
+        <div className={cn("items-center justify-end gap-2 w-1/4 flex pointer-events-auto")}>
            {isClient && !isMobile && (
             <>
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setIsMuted(!isMuted)}
+                onClick={(e) => { e.stopPropagation(); setIsMuted(!isMuted); }}
               >
                 <VolumeIcon className="h-5 w-5" />
               </Button>
@@ -176,6 +180,7 @@ export function MusicPlayer() {
                 max={100}
                 step={1}
                 className="w-[100px]"
+                onClick={(e) => e.stopPropagation()}
               />
             </>
           )}
