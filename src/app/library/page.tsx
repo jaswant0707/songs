@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { localSongs } from "@/lib/songs";
 import type { Song } from "@/lib/types";
 import { useMusicPlayer } from "@/hooks/use-music-player";
-import { HardDriveScan } from "lucide-react";
+import { HardDriveIcon } from "lucide-react";
 import { PlayButton } from "@/components/play-button";
 
 export default function LibraryPage() {
@@ -41,7 +41,7 @@ export default function LibraryPage() {
         <h1 className="text-4xl font-bold tracking-tighter font-headline">Your Library</h1>
         {!isScanning && (
           <Button onClick={handleScan} disabled={isScanning}>
-            <HardDriveScan className="mr-2 h-4 w-4" />
+            <HardDriveIcon className="mr-2 h-4 w-4" />
             Scan for Music
           </Button>
         )}
@@ -90,7 +90,7 @@ export default function LibraryPage() {
       
       {!isScanning && scannedSongs.length === 0 && (
         <div className="flex flex-col items-center justify-center text-center py-20 border-2 border-dashed rounded-lg">
-            <HardDriveScan className="w-16 h-16 text-muted-foreground mb-4"/>
+            <HardDriveIcon className="w-16 h-16 text-muted-foreground mb-4"/>
             <h3 className="text-xl font-semibold">Your library is empty</h3>
             <p className="text-muted-foreground mt-2">Scan your device to add your music.</p>
         </div>
