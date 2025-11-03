@@ -9,6 +9,7 @@ import {
   SkipForward,
   Volume2,
   VolumeX,
+  Volume1,
 } from "lucide-react";
 import { useMusicPlayer } from "@/hooks/use-music-player";
 import { Button } from "@/components/ui/button";
@@ -24,35 +25,40 @@ export function MusicPlayer() {
     playPrev,
     progress,
     setProgress,
+    volume,
+    setVolume,
+    isMuted,
+    setIsMuted,
+    set,
   } = useMusicPlayer();
-  const [isMuted, setIsMuted] = React.useState(false);
+  
   const audioRef = React.useRef<HTMLAudioElement>(null);
 
   React.useEffect(() => {
     if (audioRef.current) {
       if (isPlaying) {
         audioRef.current.play().catch(() => {
-            // Autoplay was prevented.
-            togglePlay();
+            set((state) => ({...state, isPlaying: false }));
         });
       } else {
         audioRef.current.pause();
       }
     }
-  }, [isPlaying, currentSong]);
+  }, [isPlaying, currentSong, set]);
 
   React.useEffect(() => {
     if (audioRef.current) {
-        audioRef.current.muted = isMuted;
+      audioRef.current.volume = volume;
+      audioRef.current.muted = isMuted;
     }
-  }, [isMuted])
+  }, [volume, isMuted]);
 
   const handleTimeUpdate = () => {
     if (audioRef.current) {
       setProgress((audioRef.current.currentTime / audioRef.current.duration) * 100);
     }
   };
-
+  
   const handleSeek = (value: number[]) => {
      if (audioRef.current && currentSong) {
         const newTime = (value[0] / 100) * currentSong.duration;
@@ -61,6 +67,10 @@ export function MusicPlayer() {
      }
   };
 
+  const handleVolumeChange = (value: number[]) => {
+    setVolume(value[0]);
+  };
+  
   if (!currentSong) {
     return (
       <div className="h-[90px] w-full flex-shrink-0 bg-gradient-to-t from-background via-background to-transparent" />
@@ -72,6 +82,8 @@ export function MusicPlayer() {
     const secs = Math.floor(seconds % 60);
     return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
   };
+
+  const VolumeIcon = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
     <div className={cn(
@@ -85,7 +97,7 @@ export function MusicPlayer() {
         onEnded={playNext}
         onLoadedData={() => {
             if(isPlaying && audioRef.current) {
-                audioRef.current.play().catch(() => togglePlay());
+                audioRef.current.play().catch(() => set((state) => ({...state, isPlaying: false })));
             }
         }}
       />
@@ -137,8 +149,16 @@ export function MusicPlayer() {
 
         <div className="flex items-center justify-end gap-2 w-1/4">
           <Button variant="ghost" size="icon" onClick={() => setIsMuted(!isMuted)}>
-            {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            <VolumeIcon className="h-5 w-5" />
           </Button>
+          <Slider
+            defaultValue={[1]}
+            value={[volume]}
+            onValueChange={handleVolumeChange}
+            max={1}
+            step={0.01}
+            className="w-[100px]"
+          />
         </div>
       </div>
     </div>

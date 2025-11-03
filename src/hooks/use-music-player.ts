@@ -9,6 +9,8 @@ interface MusicPlayerState {
   isPlaying: boolean;
   listeningHistory: Song[];
   progress: number;
+  volume: number;
+  isMuted: boolean;
   setProgress: (progress: number) => void;
   setPlaylist: (songs: Song[]) => void;
   playSong: (song: Song, playlist?: Song[]) => void;
@@ -16,6 +18,9 @@ interface MusicPlayerState {
   playNext: () => void;
   playPrev: () => void;
   addToHistory: (song: Song) => void;
+  setVolume: (volume: number) => void;
+  setIsMuted: (isMuted: boolean) => void;
+  set: (partial: Partial<MusicPlayerState> | ((state: MusicPlayerState) => Partial<MusicPlayerState>)) => void;
 }
 
 export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
@@ -24,13 +29,18 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   isPlaying: false,
   listeningHistory: [],
   progress: 0,
+  volume: 1,
+  isMuted: false,
   
   setProgress: (progress) => set({ progress }),
+  setVolume: (volume) => set({ volume, isMuted: volume === 0 }),
+  setIsMuted: (isMuted) => set({ isMuted }),
+  set: (updater) => set(updater),
 
   setPlaylist: (songs) => {
     set({ playlist: songs });
     if (songs.length > 0 && !get().currentSong) {
-      set({ currentSong: songs[0], isPlaying: true, progress: 0 });
+      set({ currentSong: songs[0], progress: 0 });
       get().addToHistory(songs[0]);
     }
   },
