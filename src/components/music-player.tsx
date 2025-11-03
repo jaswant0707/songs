@@ -15,6 +15,8 @@ import { useMusicPlayer } from "@/hooks/use-music-player";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
+
 
 export function MusicPlayer() {
   const {
@@ -35,6 +37,12 @@ export function MusicPlayer() {
   } = useMusicPlayer();
   
   const localAudioRef = React.useRef<HTMLAudioElement>(null);
+  const isMobile = useIsMobile();
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   React.useEffect(() => {
     if (localAudioRef.current) {
@@ -121,7 +129,7 @@ export function MusicPlayer() {
         />
        )}
       <div className="container mx-auto h-full flex items-center justify-between px-4 md:px-6">
-        <div className="flex items-center gap-4 w-1/3 md:w-1/4 min-w-0">
+        <div className="flex items-center gap-4 w-1/3 min-w-0">
           {currentSong && (
             <>
               <Image
@@ -172,17 +180,24 @@ export function MusicPlayer() {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 w-1/4">
-          <Button variant="ghost" size="icon" onClick={() => setIsMuted(!isMuted)}>
-            <VolumeIcon className="h-5 w-5" />
-          </Button>
-          <Slider
-            value={[isMuted ? 0 : volume * 100]}
-            onValueChange={handleVolumeChange}
-            max={100}
-            step={1}
-            className="w-[100px]"
-          />
+        <div className={cn(
+          "items-center justify-end gap-2 w-1/4",
+           isMobile ? "hidden" : "flex"
+        )}>
+          {isClient && !isMobile && (
+            <>
+              <Button variant="ghost" size="icon" onClick={() => setIsMuted(!isMuted)}>
+                <VolumeIcon className="h-5 w-5" />
+              </Button>
+              <Slider
+                value={[isMuted ? 0 : volume * 100]}
+                onValueChange={handleVolumeChange}
+                max={100}
+                step={1}
+                className="w-[100px]"
+              />
+            </>
+          )}
         </div>
       </div>
     </div>
