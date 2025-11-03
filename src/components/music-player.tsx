@@ -22,38 +22,44 @@ export function MusicPlayer() {
     togglePlay,
     playNext,
     playPrev,
+    progress,
+    setProgress,
   } = useMusicPlayer();
-  const [progress, setProgress] = React.useState(0);
   const [isMuted, setIsMuted] = React.useState(false);
-  
+  const audioRef = React.useRef<HTMLAudioElement>(null);
+
   React.useEffect(() => {
-    let animationFrameId: number;
-    if (isPlaying && currentSong) {
-      const startTime = Date.now();
-      const durationMs = currentSong.duration * 1000;
-
-      const animate = () => {
-        const elapsedTime = Date.now() - startTime;
-        const newProgress = (elapsedTime / durationMs) * 100;
-
-        if (newProgress >= 100) {
-          playNext();
-        } else {
-          setProgress(newProgress);
-          animationFrameId = requestAnimationFrame(animate);
-        }
-      };
-      animationFrameId = requestAnimationFrame(animate);
-    } else {
-      setProgress(0);
-    }
-
-    return () => {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.play().catch(() => {
+            // Autoplay was prevented.
+            togglePlay();
+        });
+      } else {
+        audioRef.current.pause();
       }
-    };
-  }, [isPlaying, currentSong, playNext]);
+    }
+  }, [isPlaying, currentSong]);
+
+  React.useEffect(() => {
+    if (audioRef.current) {
+        audioRef.current.muted = isMuted;
+    }
+  }, [isMuted])
+
+  const handleTimeUpdate = () => {
+    if (audioRef.current) {
+      setProgress((audioRef.current.currentTime / audioRef.current.duration) * 100);
+    }
+  };
+
+  const handleSeek = (value: number[]) => {
+     if (audioRef.current && currentSong) {
+        const newTime = (value[0] / 100) * currentSong.duration;
+        audioRef.current.currentTime = newTime;
+        setProgress(value[0]);
+     }
+  };
 
   if (!currentSong) {
     return (
@@ -72,6 +78,17 @@ export function MusicPlayer() {
       "h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-all duration-500",
       currentSong ? "translate-y-0" : "translate-y-full"
     )}>
+       <audio
+        ref={audioRef}
+        src={currentSong.url}
+        onTimeUpdate={handleTimeUpdate}
+        onEnded={playNext}
+        onLoadedData={() => {
+            if(isPlaying && audioRef.current) {
+                audioRef.current.play().catch(() => togglePlay());
+            }
+        }}
+      />
       <div className="container mx-auto h-full flex items-center justify-between px-4 md:px-6">
         <div className="flex items-center gap-4 w-1/4">
           <Image
@@ -112,7 +129,7 @@ export function MusicPlayer() {
               max={100}
               step={1}
               className="w-full"
-              onValueChange={(value) => setProgress(value[0])}
+              onValueChange={handleSeek}
             />
             <span className="text-xs text-muted-foreground w-10">{formatTime(currentSong.duration)}</span>
           </div>

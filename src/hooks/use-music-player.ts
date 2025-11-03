@@ -8,6 +8,8 @@ interface MusicPlayerState {
   currentSong: Song | null;
   isPlaying: boolean;
   listeningHistory: Song[];
+  progress: number;
+  setProgress: (progress: number) => void;
   setPlaylist: (songs: Song[]) => void;
   playSong: (song: Song, playlist?: Song[]) => void;
   togglePlay: () => void;
@@ -21,11 +23,14 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   currentSong: null,
   isPlaying: false,
   listeningHistory: [],
+  progress: 0,
+  
+  setProgress: (progress) => set({ progress }),
 
   setPlaylist: (songs) => {
     set({ playlist: songs });
     if (songs.length > 0 && !get().currentSong) {
-      set({ currentSong: songs[0], isPlaying: true });
+      set({ currentSong: songs[0], isPlaying: true, progress: 0 });
       get().addToHistory(songs[0]);
     }
   },
@@ -46,6 +51,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       currentSong: song,
       isPlaying: true,
       playlist: newPlaylist,
+      progress: 0,
     });
     get().addToHistory(song);
   },
@@ -63,7 +69,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const currentIndex = playlist.findIndex((s) => s.id === currentSong.id);
     const nextIndex = (currentIndex + 1) % playlist.length;
     const nextSong = playlist[nextIndex];
-    set({ currentSong: nextSong, isPlaying: true });
+    set({ currentSong: nextSong, isPlaying: true, progress: 0 });
     get().addToHistory(nextSong);
   },
 
@@ -74,7 +80,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     const currentIndex = playlist.findIndex((s) => s.id === currentSong.id);
     const prevIndex = (currentIndex - 1 + playlist.length) % playlist.length;
     const prevSong = playlist[prevIndex];
-    set({ currentSong: prevSong, isPlaying: true });
+    set({ currentSong: prevSong, isPlaying: true, progress: 0 });
     get().addToHistory(prevSong);
   },
 

@@ -4,6 +4,9 @@ import { aiSongSearch } from "@/ai/flows/ai-song-search";
 import { createAIPlaylist } from "@/ai/flows/ai-playlist-creation";
 import type { Song } from "@/lib/types";
 
+const dummyAudioUrl = "https://storage.googleapis.com/studioprototypefy.appspot.com/dummy-audio.mp3";
+const dummyDuration = 173;
+
 export async function searchSongsAction(query: string): Promise<Song[]> {
   if (!query) return [];
 
@@ -22,9 +25,9 @@ export async function searchSongsAction(query: string): Promise<Song[]> {
         title: title || "Unknown Title",
         artist: artist || "Unknown Artist",
         album: "AI Suggestions",
-        duration: Math.floor(Math.random() * 120) + 180, // 3-5 minutes
+        duration: dummyDuration,
         artwork: `https://picsum.photos/seed/${seed}/600/600`,
-        url: "#",
+        url: dummyAudioUrl,
       };
     });
   } catch (error) {
@@ -52,9 +55,9 @@ export async function createPlaylistAction(listeningHistory: string[]): Promise<
         title: title || "Unknown Title",
         artist: artist || "Unknown Artist",
         album: "AI Generated Playlist",
-        duration: Math.floor(Math.random() * 120) + 180, // 3-5 minutes
+        duration: dummyDuration,
         artwork: `https://picsum.photos/seed/${seed}/600/600`,
-        url: "#",
+        url: dummyAudioUrl,
       };
     });
   } catch (error)
