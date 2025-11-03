@@ -48,7 +48,7 @@ export function MusicPlayer() {
   const localAudioRef = React.useRef<HTMLAudioElement>(null);
   
   React.useEffect(() => {
-    if (localAudioRef) {
+    if (localAudioRef.current) {
       setAudioRef(localAudioRef);
     }
   }, [setAudioRef]);
@@ -67,14 +67,14 @@ export function MusicPlayer() {
   return (
     <div
       className={cn(
-        'h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-all duration-300 z-50',
+        'fixed bottom-0 left-0 right-0 h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-transform duration-300 z-50',
+        isMobile ? 'bottom-16' : 'bottom-0',
         currentSong ? 'translate-y-0' : 'translate-y-full'
       )}
     >
         <audio
           key={currentSong?.id}
           ref={localAudioRef}
-          src={currentSong?.url}
           onTimeUpdate={handleTimeUpdate}
           onEnded={autoPlayNextSong}
           onError={(e) =>
