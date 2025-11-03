@@ -24,22 +24,23 @@ export function AboutDialog({ children }: { children: React.ReactNode }) {
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
-          <a
-            href="https://www.instagram.com/jaswant_0707"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Button variant="outline" className="w-full justify-start">
+          <Button variant="outline" asChild>
+            <a
+              href="https://www.instagram.com/jaswant_0707"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full justify-start"
+            >
               <Instagram className="mr-2 h-4 w-4" />
               @jaswant_0707
-            </Button>
-          </a>
-          <a href="mailto:jaswanty132@gmail.com">
-            <Button variant="outline" className="w-full justify-start">
+            </a>
+          </Button>
+          <Button variant="outline" asChild>
+            <a href="mailto:jaswanty132@gmail.com" className="w-full justify-start">
               <Mail className="mr-2 h-4 w-4" />
               jaswanty132@gmail.com
-            </Button>
-          </a>
+            </a>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

@@ -2,20 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Search, Library, ListMusic, Info, Github, Mail, Instagram } from "lucide-react";
+import { Home, Search, Library, ListMusic, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { AboutDialog } from "./about-dialog";
 import { Logo } from "./icons";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
-  SidebarFooter,
-} from "@/components/ui/sidebar";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -28,44 +19,40 @@ export function AppNav() {
   const pathname = usePathname();
 
   return (
-    <Sidebar className="border-r border-sidebar-border" collapsible="icon">
-      <SidebarHeader>
-        <div className="flex items-center gap-2 p-2">
-           <Logo className="w-8 h-8 text-primary" />
-           <span className="font-bold text-lg text-sidebar-foreground">MuseFlow AI</span>
-        </div>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarMenu>
-          {navItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <Link href={item.href} passHref>
-                <SidebarMenuButton
-                  as="a"
-                  href={item.href}
-                  isActive={pathname === item.href}
-                  tooltip={item.label}
-                >
-                  <item.icon />
-                  <span>{item.label}</span>
-                </SidebarMenuButton>
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-14 items-center">
+        <div className="mr-4 hidden md:flex">
+          <Link href="/" className="mr-6 flex items-center space-x-2">
+            <Logo className="w-6 h-6 text-primary" />
+            <span className="hidden font-bold sm:inline-block">
+              MuseFlow AI
+            </span>
+          </Link>
+          <nav className="flex items-center space-x-6 text-sm font-medium">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "transition-colors hover:text-primary",
+                  pathname === item.href ? "text-primary" : "text-muted-foreground"
+                )}
+              >
+                {item.label}
               </Link>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
-      </SidebarContent>
-      <SidebarFooter>
-         <AboutDialog>
-            <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton tooltip="About">
-                        <Info />
-                        <span>About</span>
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-            </SidebarMenu>
-        </AboutDialog>
-      </SidebarFooter>
-    </Sidebar>
+            ))}
+          </nav>
+        </div>
+        {/* Add a mobile menu trigger here if needed in the future */}
+        <div className="flex flex-1 items-center justify-end space-x-2">
+           <AboutDialog>
+            <Button variant="ghost" size="icon">
+                <Info className="h-5 w-5" />
+                <span className="sr-only">About</span>
+            </Button>
+          </AboutDialog>
+        </div>
+      </div>
+    </header>
   );
 }

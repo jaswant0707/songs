@@ -1,4 +1,3 @@
-
 "use client";
 
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -17,17 +16,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
 
   return (
-    <SidebarProvider>
-      <div className="flex flex-col h-screen bg-background">
-        <div className="flex flex-1 overflow-hidden">
-          <AppNav />
-          <main className="flex-1 overflow-y-auto">
-            {children}
-          </main>
-        </div>
-        <MusicPlayer />
-      </div>
+    <div className="relative flex min-h-screen flex-col">
+      <AppNav />
+      <div className="flex-1">{children}</div>
+      <MusicPlayer />
       <AudioPlaybackManager />
-    </SidebarProvider>
+    </div>
   );
 }
