@@ -31,6 +31,7 @@ export function MusicPlayer() {
     setIsMuted,
     audioRef,
     setAudioRef,
+    autoPlayNextSong,
   } = useMusicPlayer();
   
   const localAudioRef = React.useRef<HTMLAudioElement>(null);
@@ -64,8 +65,9 @@ export function MusicPlayer() {
 
 
   const handleTimeUpdate = () => {
-    if (audioRef?.current?.duration) {
-      const newProgress = (audioRef.current.currentTime / audioRef.current.duration) * 100;
+    const audio = audioRef?.current;
+    if (audio?.duration) {
+      const newProgress = (audio.currentTime / audio.duration) * 100;
        if (!isNaN(newProgress)) {
         setProgress(newProgress);
       }
@@ -75,13 +77,15 @@ export function MusicPlayer() {
   const handleSeek = (value: number[]) => {
      if (audioRef?.current && currentSong) {
         const newTime = (value[0] / 100) * audioRef.current.duration;
-        audioRef.current.currentTime = newTime;
-        setProgress(value[0]);
+        if(!isNaN(newTime)) {
+          audioRef.current.currentTime = newTime;
+          setProgress(value[0]);
+        }
      }
   };
 
   const handleVolumeChange = (value: number[]) => {
-    setVolume(value[0]);
+    setVolume(value[0] / 100);
   };
   
   if (!currentSong) {
@@ -110,7 +114,7 @@ export function MusicPlayer() {
         ref={localAudioRef}
         src={currentSong.url}
         onTimeUpdate={handleTimeUpdate}
-        onEnded={playNext}
+        onEnded={autoPlayNextSong}
         onLoadedData={() => {
             if(isPlaying && audioRef?.current) {
                 audioRef.current.play().catch(() => useMusicPlayer.setState({ isPlaying: false }));
@@ -119,7 +123,7 @@ export function MusicPlayer() {
         onError={(e) => console.error("Audio Error:", (e.target as HTMLAudioElement).error)}
       />
       <div className="container mx-auto h-full flex items-center justify-between px-4 md:px-6">
-        <div className="flex items-center gap-4 w-1/4">
+        <div className="flex items-center gap-4 w-1/3 md:w-1/4">
           <Image
             src={currentSong.artwork}
             alt={currentSong.title}
@@ -128,14 +132,14 @@ export function MusicPlayer() {
             className="rounded-md object-cover"
             data-ai-hint="album cover"
           />
-          <div>
+          <div className="hidden md:block">
             <p className="font-semibold text-sm truncate">{currentSong.title}</p>
             <p className="text-xs text-muted-foreground truncate">{currentSong.artist}</p>
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-2 w-1/2 max-w-lg">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-col items-center gap-2 w-full md:w-1/2 max-w-lg">
+          <div className="flex items-center gap-2 md:gap-4">
             <Button variant="ghost" size="icon" onClick={playPrev} className="rounded-full">
               <SkipBack className="h-5 w-5" />
             </Button>
@@ -164,15 +168,15 @@ export function MusicPlayer() {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 w-1/4">
+        <div className="hidden md:flex items-center justify-end gap-2 w-1/4">
           <Button variant="ghost" size="icon" onClick={() => setIsMuted(!isMuted)}>
             <VolumeIcon className="h-5 w-5" />
           </Button>
           <Slider
-            value={[isMuted ? 0 : volume]}
+            value={[isMuted ? 0 : volume * 100]}
             onValueChange={handleVolumeChange}
-            max={1}
-            step={0.01}
+            max={100}
+            step={1}
             className="w-[100px]"
           />
         </div>

@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import type { Song } from "@/lib/types";
 import * as React from 'react';
+import { createPlaylistAction } from "@/app/actions";
 
 interface MusicPlayerState {
   playlist: Song[];
@@ -24,6 +25,7 @@ interface MusicPlayerState {
   setIsMuted: (isMuted: boolean) => void;
   setAudioRef: (ref: React.RefObject<HTMLAudioElement>) => void;
   set: (partial: Partial<MusicPlayerState> | ((state: MusicPlayerState) => Partial<MusicPlayerState>)) => void;
+  autoPlayNextSong: () => Promise<void>;
 }
 
 export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
@@ -90,30 +92,41 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     });
     get().addToHistory(song);
     
-    if (audioRef?.current) {
+    const audio = audioRef?.current;
+    if (audio) {
       // We need to load the new source and play it.
-      audioRef.current.src = song.url;
-      audioRef.current.load(); // Important to load the new source
-      audioRef.current.play().catch(error => {
-        console.error("Audio play failed on new song:", error);
-        set({ isPlaying: false });
-      });
+      audio.src = song.url;
+      audio.load(); // Important to load the new source
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.error("Audio play failed on new song:", error);
+          set({ isPlaying: false });
+        });
+      }
     }
   },
   
   togglePlay: () => {
     const { isPlaying, currentSong, audioRef } = get();
-    if (currentSong && audioRef?.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else {
-        // When user explicitly clicks play, try to play.
-        audioRef.current.play().catch(error => {
-          console.error("Audio play failed on toggle:", error);
-          set({ isPlaying: false });
-        });
+    if (!currentSong || !audioRef?.current) return;
+    
+    const audio = audioRef.current;
+    if (isPlaying) {
+      audio.pause();
+      set({ isPlaying: false });
+    } else {
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            set({ isPlaying: true });
+          })
+          .catch(error => {
+            console.error("Audio play failed on toggle:", error);
+            set({ isPlaying: false });
+          });
       }
-      set({ isPlaying: !isPlaying });
     }
   },
   
@@ -159,5 +172,25 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       ].slice(0, 20); // Keep history limited
       return { listeningHistory: newHistory };
     });
+  },
+
+  autoPlayNextSong: async () => {
+    const { listeningHistory } = get();
+    if (listeningHistory.length === 0) {
+      get().playNext(); // Fallback to playlist order if no history
+      return;
+    }
+    const historyStrings = listeningHistory.map(s => `${s.title} - ${s.artist}`);
+    const nextSongs = await createPlaylistAction(historyStrings);
+    if (nextSongs.length > 0) {
+        const nextSong = nextSongs.find(ns => !listeningHistory.some(hs => hs.id === ns.id));
+        if (nextSong) {
+            get().playSong(nextSong);
+        } else {
+             get().playSong(nextSongs[0]);
+        }
+    } else {
+        get().playNext(); // Fallback if AI fails
+    }
   },
 }));
