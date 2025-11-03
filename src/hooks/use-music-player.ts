@@ -69,7 +69,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   },
   
   playSong: (song, playlist) => {
-    const { currentSong } = get();
+    const { currentSong, isPlaying, audioRef } = get();
     
     if (currentSong?.id === song.id) {
       get().togglePlay();
@@ -77,15 +77,23 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     }
 
     if (playlist) {
-      set({ playlist });
+      const playlistChanged = JSON.stringify(get().playlist) !== JSON.stringify(playlist);
+      if (playlistChanged) {
+        set({ playlist });
+      }
     }
-    
-    set({
-      currentSong: song,
-      progress: 0,
-      isPlaying: true,
-    });
+
+    set({ currentSong: song, progress: 0, isPlaying: true });
     get().addToHistory(song);
+
+    if (audioRef?.current) {
+        audioRef.current.src = song.url;
+        audioRef.current.load();
+        audioRef.current.play().catch(error => {
+            console.error("Audio play failed on song change:", error);
+            set({ isPlaying: false });
+        });
+    }
   },
   
   togglePlay: () => {
