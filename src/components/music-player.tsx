@@ -37,8 +37,8 @@ export function MusicPlayer() {
   } = useMusicPlayer();
 
   const localAudioRef = React.useRef<HTMLAudioElement>(null);
-  const isMobile = useIsMobile();
   const [isClient, setIsClient] = React.useState(false);
+  const isMobile = useIsMobile();
 
   React.useEffect(() => {
     setIsClient(true);
@@ -48,7 +48,7 @@ export function MusicPlayer() {
     if (localAudioRef.current) {
       setAudioRef(localAudioRef);
     }
-  }, [setAudioRef]);
+  }, [setAudioRef, currentSong]);
   
   React.useEffect(() => {
     const audio = audioRef?.current;
@@ -62,8 +62,8 @@ export function MusicPlayer() {
     if (audio && currentSong) {
       if (isPlaying) {
         audio.play().catch((error) => {
+          // This catch is a safety net. The main play logic is in the hook.
           console.error('Audio play failed:', error);
-          useMusicPlayer.setState({ isPlaying: false });
         });
       } else {
         audio.pause();
@@ -100,7 +100,9 @@ export function MusicPlayer() {
   isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
   const currentTime = audioRef?.current ? audioRef.current.currentTime : 0;
   const totalDuration =
-  audioRef?.current?.duration || (currentSong ? currentSong.duration : 0);
+  audioRef?.current?.duration && !isNaN(audioRef.current.duration) 
+    ? audioRef.current.duration 
+    : (currentSong ? currentSong.duration : 0);
   
   const formatTime = (seconds: number) => {
     if (isNaN(seconds) || seconds < 0) return '0:00';
@@ -112,7 +114,7 @@ export function MusicPlayer() {
   return (
     <div
       className={cn(
-        'h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-all duration-500',
+        'h-[90px] w-full flex-shrink-0 backdrop-blur-xl bg-card/80 border-t border-border/50 transition-all duration-300 z-50',
         currentSong ? 'translate-y-0' : 'translate-y-full'
       )}
     >
@@ -123,20 +125,12 @@ export function MusicPlayer() {
           src={currentSong.url}
           onTimeUpdate={handleTimeUpdate}
           onEnded={autoPlayNextSong}
-          onLoadedData={() => {
-            if (isPlaying && audioRef?.current) {
-              audioRef.current
-                .play()
-                .catch(() => useMusicPlayer.setState({ isPlaying: false }));
-            }
-          }}
           onError={(e) =>
             console.error(
               'Audio Error:',
               (e.target as HTMLAudioElement).error
             )
           }
-          autoPlay={isPlaying}
         />
       )}
       <div className="container mx-auto h-full flex items-center justify-between px-4 md:px-6">
@@ -184,7 +178,7 @@ export function MusicPlayer() {
               {isPlaying ? (
                 <Pause className="h-6 w-6 fill-primary-foreground" />
               ) : (
-                <Play className="h-6 w-6 fill-primary-foreground" />
+                <Play className="h-6 w-6 fill-primary-foreground pl-[2px]" />
               )}
             </Button>
             <Button
