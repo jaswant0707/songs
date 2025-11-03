@@ -1,3 +1,104 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "1",
+      "imageUrl": "https://images.unsplash.com/photo-1687678606437-cc3d25978b47?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8YWJzdHJhY3QlMjBjb3ZlcnxlbnwwfHx8fDE3NjIwOTk2NTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract cover"
+    },
+    {
+      "id": "2",
+      "imageUrl": "https://images.unsplash.com/photo-1617634667039-8e4cb277ab46?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuYXR1cmUlMjBsYW5kc2NhcGV8ZW58MHx8fHwxNzYyMDYzMDQzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "nature landscape"
+    },
+    {
+      "id": "3",
+      "imageUrl": "https://images.unsplash.com/photo-1505811210036-052144988918?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjaXR5JTIwbmlnaHR8ZW58MHx8fHwxNzYyMDg3NDk1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city night"
+    },
+    {
+      "id": "4",
+      "imageUrl": "https://images.unsplash.com/photo-1643569556871-91ec60671ed7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtaW5pbWFsaXN0JTIwZGVzaWdufGVufDB8fHx8MTc2MjA5MjIwMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "minimalist design"
+    },
+    {
+      "id": "5",
+      "imageUrl": "https://images.unsplash.com/photo-1585159858513-baaa22f843ea?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHx2aW50YWdlJTIwcGhvdG98ZW58MHx8fHwxNzYyMTAxNTM4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vintage photo"
+    },
+    {
+      "id": "6",
+      "imageUrl": "https://images.unsplash.com/photo-1642635715930-b3a1eba9c99f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzcGFjZSUyMG5lYnVsYXxlbnwwfHx8fDE3NjIwNzczNTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "space nebula"
+    },
+    {
+      "id": "7",
+      "imageUrl": "https://images.unsplash.com/photo-1610586567122-f9f885713761?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxvY2VhbiUyMHdhdmVzfGVufDB8fHx8MTc2MjEyNDEyOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ocean waves"
+    },
+    {
+      "id": "8",
+      "imageUrl": "https://images.unsplash.com/photo-1751713971658-cc5a3eaa2e72?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwb3J0cmFpdCUyMGFydHxlbnwwfHx8fDE3NjIxNTkwNDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "portrait art"
+    },
+    {
+      "id": "9",
+      "imageUrl": "https://images.unsplash.com/photo-1605106702734-205df224ecce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxnZW9tZXRyaWMlMjBwYXR0ZXJuc3xlbnwwfHx8fDE3NjIwNzAzOTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "geometric patterns"
+    },
+    {
+      "id": "10",
+      "imageUrl": "https://images.unsplash.com/photo-1495395226200-8fbf6b720b8c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Zm9yZXN0JTIwcGF0aHxlbnwwfHx8fDE3NjIxMzMxMTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "forest path"
+    },
+    {
+      "id": "11",
+      "imageUrl": "https://images.unsplash.com/photo-1487452066049-a710f7296400?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx1cmJhbiUyMHN0cmVldHxlbnwwfHx8fDE3NjIxNTkwNDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "urban street"
+    },
+    {
+      "id": "12",
+      "imageUrl": "https://images.unsplash.com/photo-1504870712357-65ea720d6078?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtb3VudGFpbiUyMHBlYWt8ZW58MHx8fHwxNzYyMTA0MDEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mountain peak"
+    },
+    {
+      "id": "13",
+      "imageUrl": "https://images.unsplash.com/photo-1634907959510-1e2b0c519be1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxyZXRybyUyMGlsbHVzdHJhdGlvbnxlbnwwfHx8fDE3NjIxNTkwNDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "retro illustration"
+    },
+    {
+      "id": "14",
+      "imageUrl": "https://images.unsplash.com/photo-1692079539095-ce4a5bc6c7ed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx2aWJyYW50JTIwY29sb3JzfGVufDB8fHx8MTc2MjEwMTQxOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vibrant colors"
+    },
+    {
+      "id": "15",
+      "imageUrl": "https://images.unsplash.com/photo-1571028634586-ae87c1a42432?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxibGFjayUyMHdoaXRlfGVufDB8fHx8MTc2MjA2MDcxMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "black white"
+    },
+    {
+      "id": "16",
+      "imageUrl": "https://images.unsplash.com/photo-1490735891913-40897cdaafd1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdW5zZXQlMjBza3l8ZW58MHx8fHwxNzYyMDkzODM2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sunset sky"
+    },
+    {
+      "id": "17",
+      "imageUrl": "https://images.unsplash.com/photo-1535021131637-96f0c931f5d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmdXR1cmlzdGljJTIwY2l0eXxlbnwwfHx8fDE3NjIwNzM0MzF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "futuristic city"
+    },
+    {
+      "id": "18",
+      "imageUrl": "https://images.unsplash.com/photo-1604605152447-1fcea1a333f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxhbmltYWwlMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjIxNTkwNDZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "animal portrait"
+    },
+    {
+      "id": "19",
+      "imageUrl": "https://images.unsplash.com/photo-1704123298707-d68f96152464?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzdXJyZWFsJTIwYXJ0fGVufDB8fHx8MTc2MjE0MDYwM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "surreal art"
+    },
+    {
+      "id": "20",
+      "imageUrl": "https://images.unsplash.com/photo-1531908012224-8f8865e79a96?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjbG9zZSUyMHVwfGVufDB8fHx8MTc2MjExOTM5OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "close up"
+    }
+  ]
 }
