@@ -48,7 +48,7 @@ export function MusicPlayer() {
     if (localAudioRef.current) {
       setAudioRef(localAudioRef);
     }
-  }, [setAudioRef, currentSong]);
+  }, [setAudioRef]);
   
   React.useEffect(() => {
     const audio = audioRef?.current;
@@ -56,19 +56,6 @@ export function MusicPlayer() {
       audio.volume = isMuted ? 0 : volume;
     }
   }, [volume, isMuted, audioRef]);
-  
-  React.useEffect(() => {
-    const audio = audioRef?.current;
-    if (audio && currentSong) {
-      if (isPlaying) {
-        audio.play().catch((error) => {
-          console.error('Audio play failed:', error);
-        });
-      } else {
-        audio.pause();
-      }
-    }
-  }, [isPlaying, currentSong, audioRef]);
 
 
   const handleTimeUpdate = () => {

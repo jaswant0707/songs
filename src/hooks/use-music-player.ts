@@ -1,9 +1,9 @@
 
 "use client";
 
+import * as React from 'react';
 import { create } from "zustand";
 import type { Song } from "@/lib/types";
-import * as React from 'react';
 import { createPlaylistAction } from "@/app/actions";
 
 interface MusicPlayerState {
@@ -64,12 +64,12 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     }
 
     if (songs.length > 0 && !get().currentSong) {
-      set({ currentSong: songs[0], progress: 0, isPlaying: false });
+      get().playSong(songs[0], songs);
     }
   },
   
   playSong: (song, playlist) => {
-    const { currentSong } = get();
+    const { currentSong, audioRef } = get();
     
     if (currentSong?.id === song.id) {
       get().togglePlay();
@@ -77,22 +77,24 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     }
 
     if (playlist) {
-        set({ playlist });
+      set({ playlist });
+    } else if (get().playlist.length === 0) {
+      set({ playlist: [song] });
     }
-
-    set({ currentSong: song, progress: 0, isPlaying: true });
+    
+    set({ currentSong: song, isPlaying: false, progress: 0 });
     get().addToHistory(song);
-
-    setTimeout(() => {
-      const { audioRef } = get();
-      if (audioRef?.current) {
-        audioRef.current.load();
-        audioRef.current.play().catch(error => {
-          console.error("Audio play failed on new song:", error);
-          set({ isPlaying: false });
-        });
-      }
-    }, 50); 
+    
+    if (audioRef?.current) {
+      audioRef.current.src = song.url;
+      audioRef.current.load();
+      audioRef.current.play().then(() => {
+        set({ isPlaying: true });
+      }).catch(error => {
+        console.error("Audio play failed on new song:", error);
+        set({ isPlaying: false });
+      });
+    }
   },
   
   togglePlay: () => {
@@ -115,7 +117,12 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
     if (!currentSong || playlist.length === 0) return;
 
     const currentIndex = playlist.findIndex((s) => s.id === currentSong.id);
-    const nextIndex = (currentIndex + 1) % playlist.length;
+    let nextIndex = (currentIndex + 1);
+    if (nextIndex >= playlist.length) {
+      get().autoPlayNextSong();
+      return;
+    }
+    
     const nextSong = playlist[nextIndex];
     if (nextSong) {
       get().playSong(nextSong);
@@ -153,8 +160,8 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
   },
 
   autoPlayNextSong: async () => {
-    const { listeningHistory, playlist, currentSong } = get();
-
+    const { listeningHistory, playNext, playlist, currentSong } = get();
+    
     const currentIndex = playlist.findIndex(s => s.id === currentSong?.id);
     const isLastSongInPlaylist = currentIndex === playlist.length - 1;
 
@@ -163,7 +170,7 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       try {
         const nextSongs = await createPlaylistAction(historyStrings);
         if (nextSongs.length > 0) {
-            const nextSong = nextSongs.find(ns => !listeningHistory.some(hs => hs.title === ns.title && hs.artist === ns.artist)) || nextSongs[0];
+            const nextSong = nextSongs.find(ns => !playlist.some(s => s.title === ns.title && s.artist === ns.artist)) || nextSongs[0];
             if (nextSong) {
                 set(state => ({ playlist: [...state.playlist, nextSong] }));
                 get().playSong(nextSong);
@@ -175,6 +182,6 @@ export const useMusicPlayer = create<MusicPlayerState>((set, get) => ({
       }
     }
     
-    get().playNext();
+    playNext();
   },
 }));
